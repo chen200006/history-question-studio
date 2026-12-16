@@ -1,0 +1,5 @@
+{
+  "deepseekUrl": "https://api.deepseek.com/chat/completions",
+  "deepseekModel": "deepseek-chat",
+  "deepseekKey": ""
+}

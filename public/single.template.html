@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>广东历史命题工作台（单文件版）</title>
+<style>
+/*__CSS__*/
+/* 单文件版补充样式 */
+.modal-mask{position:fixed;inset:0;background:rgba(31,36,33,.42);z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;}
+.modal-mask[hidden]{display:none;}
+.modal{width:min(520px,100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:20px 22px;}
+.modal h3{font-family:var(--serif);font-size:18px;margin:0 0 4px;}
+.modal p.note{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.6;}
+.modal .field{margin-bottom:11px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
+.btn-small{padding:6px 11px;font-size:12px;}
+.top-right{display:flex;gap:8px;align-items:center;}
+.pill{cursor:pointer;}
+.sample-banner{padding:8px 12px;border-radius:8px;background:#f1f7f6;border:1px solid #cfe0de;color:var(--teal);font-size:12.5px;margin-bottom:12px;}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">史</div>
+    <div>
+      <h1>广东历史命题工作台</h1>
+      <p>单文件离线版 · 高中历史 · 广东选择性考试风格</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <button id="btnSettings" class="pill pill-muted" title="配置模型接口">模型：未配置</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="panel form-panel">
+    <div class="panel-title">
+      <span>命题单</span>
+      <small>先定范围，再出题</small>
+    </div>
+
+    <label class="field">
+      <span>试卷标题</span>
+      <input id="f-title" type="text" placeholder="留空则自动命名">
+    </label>
+
+    <label class="field">
+      <span>教材册次</span>
+      <select id="f-book">
+        <option>选择性必修一 国家制度与社会治理</option>
+        <option>选择性必修二 经济与社会生活</option>
+        <option>选择性必修三 文化交流与传播</option>
+        <option>中外历史纲要（上）</option>
+        <option>中外历史纲要（下）</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>单元 / 课</span>
+      <input id="f-unit" type="text" placeholder="如：第二单元 官员的选拔与管理">
+    </label>
+
+    <label class="field">
+      <span>主题 / 范围</span>
+      <input id="f-topic" type="text" placeholder="如：中国古代科举制、西方文官制度">
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span>学段用途</span>
+        <select id="f-stage">
+          <option>高三模拟</option>
+          <option>高三一轮</option>
+          <option>高二选必</option>
+          <option>高一同步</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>难度</span>
+        <select id="f-difficulty">
+          <option>中等</option>
+          <option>基础</option>
+          <option>提高</option>
+          <option>分层</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>命题风格</span>
+      <select id="f-style">
+        <option>广东选择性考试风格</option>
+        <option>单元培优卷</option>
+        <option>期末模拟卷</option>
+        <option>专题复习卷</option>
+      </select>
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span>选择题数量</span>
+        <input id="f-mcqCount" type="number" min="0" max="16" value="6">
+      </label>
+      <label class="field">
+        <span>每题分值</span>
+        <input id="f-mcqScore" type="number" min="1" max="6" value="3">
+      </label>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>非选择题数量</span>
+        <input id="f-essayCount" type="number" min="0" max="4" value="2">
+      </label>
+      <label class="field">
+        <span>非选择总分</span>
+        <input id="f-essayTotal" type="number" min="0" max="80" value="28">
+      </label>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>建议用时（分钟）</span>
+        <input id="f-duration" type="number" min="20" max="120" value="60">
+      </label>
+    </div>
+
+    <label class="field">
+      <span>附加要求</span>
+      <textarea id="f-extra" rows="3">史料一律中文；每条史料给两个以上境内权威来源；选择题干扰项按四类标注；非选择题答案短句分点，每点 2 分。</textarea>
+    </label>
+
+    <div id="planSummary" class="plan-summary"></div>
+
+    <button id="btnGenerate" class="btn btn-primary btn-block">生成试卷</button>
+    <button id="btnSample" class="btn btn-ghost btn-block">加载示例卷（无需密钥）</button>
+    <button id="btnReset" class="btn btn-ghost btn-block">清空当前结果</button>
+
+    <div class="history-block">
+      <div class="history-head">
+        <span>本机历史记录</span>
+        <button id="btnRefreshSets" class="link-btn">刷新</button>
+      </div>
+      <div id="historyList" class="history-list"><div class="muted">暂无记录</div></div>
+    </div>
+  </aside>
+
+  <section class="workspace">
+    <div class="panel progress-panel" id="progressPanel" hidden>
+      <div class="progress-head">
+        <span class="spinner"></span>
+        <span id="progressTitle">正在生成…</span>
+      </div>
+      <ul id="progressList" class="progress-list"></ul>
+      <div id="errorBox" class="error-box" hidden></div>
+    </div>
+
+    <div class="panel empty-panel" id="emptyPanel">
+      <div class="empty-mark">史</div>
+      <h2>把命题单填好，剩下的交给规则</h2>
+      <p>按广东卷的做法出题：一材一题、四类干扰项、答案短句分点、每条史料至少两个来源。</p>
+      <div class="empty-steps">
+        <div><b>01</b><span>命题单定范围、题量、难度</span></div>
+        <div><b>02</b><span>DeepSeek 按规则库生成</span></div>
+        <div><b>03</b><span>自动校验分值与史料来源</span></div>
+        <div><b>04</b><span>教师卷 / 学生卷导出 Word</span></div>
+      </div>
+      <p style="margin-top:18px;font-size:12.5px">没有 API Key 也可以先点左侧“加载示例卷”查看完整效果。</p>
+    </div>
+
+    <div id="resultPanel" hidden>
+      <div class="result-head panel">
+        <div class="result-title-wrap">
+          <h2 id="paperTitle"></h2>
+          <div id="paperMeta" class="meta-row"></div>
+        </div>
+        <div class="actions">
+          <button id="btnSave" class="btn btn-ghost">保存到本机</button>
+          <button id="btnExportTeacher" class="btn btn-ghost">导出教师卷</button>
+          <button id="btnExportStudent" class="btn btn-primary">导出学生卷</button>
+          <button id="btnPrint" class="btn btn-ghost">打印</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="teacher">教师卷</button>
+        <button class="tab" data-tab="student">学生卷</button>
+        <button class="tab" data-tab="obor">双向细目表</button>
+        <button class="tab" data-tab="checks">规则检查 <span id="checkBadge" class="tab-badge"></span></button>
+        <button class="tab" data-tab="sources">史料来源</button>
+      </div>
+
+      <div class="panel paper-panel" id="tabContent"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-mask" id="settingsModal" hidden>
+  <div class="modal">
+    <h3>模型设置</h3>
+    <p class="note">密钥只保存在这台电脑的浏览器里，不会上传到别处；生成时直接发给下面的接口地址。DeepSeek 官方接口已允许本地网页直连。</p>
+    <label class="field">
+      <span>接口地址</span>
+      <input id="s-api" type="text" placeholder="https://api.deepseek.com/chat/completions">
+    </label>
+    <label class="field">
+      <span>模型名称</span>
+      <input id="s-model" type="text" placeholder="deepseek-flash">
+    </label>
+    <label class="field">
+      <span>API Key</span>
+      <input id="s-key" type="password" placeholder="sk-..." autocomplete="off">
+    </label>
+    <div class="modal-actions">
+      <button id="btnSettingsCancel" class="btn btn-ghost btn-small">取消</button>
+      <button id="btnSettingsSave" class="btn btn-primary btn-small">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script>window.__SAMPLE_PAPER__ = /*__SAMPLE__*/null;</script>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>

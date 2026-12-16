@@ -1,0 +1,16 @@
+{
+  "name": "question-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "广东历史命题工作台（本地站点 + 单文件 HTML 构建）",
+  "scripts": {
+    "start": "node server.js",
+    "build:single": "node scripts/build_single_html.js"
+  },
+  "devDependencies": {
+    "terser": "^5.31.0"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  }
+}
