@@ -16,7 +16,7 @@
 
 **https://github.com/chen200006/history-question-studio/releases/download/v1.0.0/history-question-studio-standalone-v1.0.0.zip**
 
-解压得到 `广东历史命题工作台.html`（85 KB，单文件，内联全部样式与脚本，无外链依赖），双击用浏览器打开即可。DeepSeek Key 在页面内填写，数据存在浏览器 localStorage。需要走服务端流水线（查重/复核/规则校验/入库）就 clone 本仓库，按下面「运行」章节启动。
+解压得到 `广东历史命题工作台.html`（277 KB，单文件，内联全部样式与脚本，无外链依赖），双击用浏览器打开即可。DeepSeek Key 在页面内填写，数据存在浏览器 localStorage。需要走服务端流水线（查重/复核/规则校验/入库）就 clone 本仓库，按下面「运行」章节启动。
 
 ## 运行
 
